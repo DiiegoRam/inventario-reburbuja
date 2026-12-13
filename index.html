@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>Inventario</title>
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--ink:#14201d;--mut:#6b7a76;--pri:#0f766e;--pri2:#ccfbf1;--red:#b91c1c;--redbg:#fee2e2;--amb:#b45309;--ambbg:#fef3c7;--line:#e3e9e7}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:96px}
+header{background:var(--pri);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 14px;position:sticky;top:0;z-index:5}
+.top{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:20px;margin:0}
+.iconbtn{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:10px;width:40px;height:40px;font-size:20px}
+.stats{display:flex;gap:8px;margin-top:10px}
+.stat{flex:1;background:rgba(255,255,255,.15);border-radius:10px;padding:8px 10px}
+.stat b{display:block;font-size:17px}.stat span{font-size:11px;opacity:.85}
+.search{width:100%;margin-top:10px;padding:11px 14px;border-radius:12px;border:0;font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:999px;font-size:14px;color:var(--ink)}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+main{padding:0 16px}
+.sec{margin:14px 0 6px;font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;display:flex;justify-content:space-between}
+.item{background:var(--card);border-radius:14px;padding:12px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.row1{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.name{font-weight:600;font-size:16px;line-height:1.25}
+.price{font-weight:700;color:var(--pri);white-space:nowrap}
+.row2{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:22px;color:var(--ink)}
+.qty button:active{background:var(--pri2)}
+.qty .n{min-width:44px;text-align:center;font-size:20px;font-weight:700}
+.badge{font-size:11px;padding:3px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.b0{background:var(--redbg);color:var(--red)}.b1{background:var(--ambbg);color:var(--amb)}
+.edit{background:none;border:0;color:var(--mut);font-size:14px;padding:8px}
+.empty{text-align:center;color:var(--mut);padding:40px 0}
+.fab{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 18px);background:var(--pri);color:#fff;border:0;border-radius:999px;padding:16px 22px;font-size:16px;font-weight:600;box-shadow:0 6px 18px rgba(15,118,110,.4);z-index:6}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:20}
+.modal.show{display:flex}
+.sheet{background:#fff;width:100%;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px)}
+.sheet h2{margin:0 0 12px;font-size:18px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns{display:flex;gap:8px;margin-top:18px}
+.btn{flex:1;padding:14px;border-radius:12px;border:0;font-size:16px;font-weight:600;background:var(--pri);color:#fff}
+.btn.sec2{background:var(--bg);color:var(--ink)}.btn.del{background:var(--redbg);color:var(--red);flex:0 0 auto}
+.menuitem{display:block;width:100%;text-align:left;padding:15px 4px;background:none;border:0;border-bottom:1px solid var(--line);font-size:16px;color:var(--ink)}
+.secrow{display:flex;gap:8px;align-items:center;margin-top:8px}.secrow input{flex:1}
+.secrow button{border:0;border-radius:10px;padding:11px 12px;background:var(--bg);font-size:14px}
+#login{position:fixed;inset:0;background:var(--pri);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+#login.show{display:flex}
+#login form{background:#fff;border-radius:20px;padding:24px;width:100%;max-width:360px}
+#login h2{margin:0 0 4px}#login p{margin:0 0 8px;color:var(--mut);font-size:14px}
+#err{color:var(--red);font-size:13px;margin-top:10px;min-height:16px}
+.seed{margin-top:14px}
+</style>
+</head>
+<body>
+<div id="login"><form id="lf"><h2>📦 Inventario</h2><p>Inicia sesión para continuar</p>
+<label>Correo</label><input id="lem" type="email" autocomplete="username" required>
+<label>Contraseña</label><input id="lpw" type="password" autocomplete="current-password" required>
+<div id="err"></div><div class="btns"><button class="btn" type="submit">Entrar</button></div></form></div>
+<header>
+  <div class="top"><h1>📦 Inventario</h1><button class="iconbtn" id="menuBtn" aria-label="Menú">⋯</button></div>
+  <div class="stats">
+    <div class="stat"><b id="sProd">0</b><span>Productos</span></div>
+    <div class="stat"><b id="sLow">0</b><span>Por agotarse</span></div>
+    <div class="stat"><b id="sVal">$0</b><span>Valor en stock</span></div>
+  </div>
+  <input class="search" id="q" type="search" placeholder="Buscar producto…">
+</header>
+<div class="chips" id="chips"></div>
+<main id="list"></main>
+<button class="fab" id="addBtn">＋ Producto</button>
+
+<div class="modal" id="mProd"><div class="sheet">
+  <h2 id="pTitle">Nuevo producto</h2>
+  <label>Nombre</label><input id="pName" autocomplete="off">
+  <label>Sección</label><select id="pSec"></select>
+  <div class="two">
+    <div><label>Precio ($)</label><input id="pPrice" type="number" inputmode="decimal" min="0" step="0.5"></div>
+    <div><label>Existencia</label><input id="pStock" type="number" inputmode="numeric" min="0" step="1"></div>
+  </div>
+  <label>Avisar cuando queden (mínimo)</label><input id="pMin" type="number" inputmode="numeric" min="0" step="1">
+  <div class="btns">
+    <button class="btn del" id="pDel">Eliminar</button>
+    <button class="btn sec2" data-close>Cancelar</button>
+    <button class="btn" id="pSave">Guardar</button>
+  </div>
+</div></div>
+
+<div class="modal" id="mSec"><div class="sheet">
+  <h2>Secciones</h2>
+  <div id="secList"></div>
+  <label>Nueva sección</label>
+  <div class="secrow"><input id="newSec" placeholder="Ej. Línea cocina"><button id="addSec" style="background:var(--pri);color:#fff">Agregar</button></div>
+  <div class="btns"><button class="btn sec2" data-close>Cerrar</button></div>
+</div></div>
+
+<div class="modal" id="mMenu"><div class="sheet">
+  <h2>Opciones</h2>
+  <button class="menuitem" id="oSec">🗂️ Administrar secciones</button>
+  <button class="menuitem" id="oExp">⬇️ Descargar respaldo (JSON)</button>
+    <button class="menuitem" id="oCsv">📄 Descargar para Excel (CSV)</button>
+  <button class="menuitem" id="oOut" style="color:var(--red)">Cerrar sesión</button>
+  <div class="btns"><button class="btn sec2" data-close>Cerrar</button></div>
+</div></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,onSnapshot,addDoc,updateDoc,deleteDoc,doc,writeBatch,increment} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+// ====== PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE (Configuración del proyecto → Tus apps → Web) ======
+const firebaseConfig={
+  apiKey:"AIzaSyB5On1o0bHM74rC5GOQwoulm7YjqabaFLI",
+  authDomain:"inventario-reburbuja.firebaseapp.com",
+  projectId:"inventario-reburbuja",
+  storageBucket:"inventario-reburbuja.firebasestorage.app",
+  messagingSenderId:"954845401594",
+  appId:"1:954845401594:web:72074975d6083ca9acd443"
+};
+// =================================================================================================
+
+const $=s=>document.querySelector(s);
+const money=n=>'$'+(Math.round(n*100)/100).toLocaleString('es-MX');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+if(firebaseConfig.apiKey.startsWith('PEGA')){
+  document.body.innerHTML='<div style="padding:30px;font-family:system-ui"><h2>Falta configurar Firebase</h2><p>Abre index.html y pega tu firebaseConfig al inicio del script.</p></div>';
+  throw new Error('Falta firebaseConfig');
+}
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+const cS=collection(fs,'sections'),cP=collection(fs,'products');
+
+let db={sections:[],products:[]},loaded={s:false,p:false},cur='all',editing=null,unsubs=[];
+
+// ---------- sesión ----------
+onAuthStateChanged(auth,u=>{
+  unsubs.forEach(f=>f());unsubs=[];
+  if(!u){$('#login').classList.add('show');return}
+  $('#login').classList.remove('show');
+  const onErr=e=>{console.error(e);alert('Sin permiso o sin conexión: '+e.code)};
+  unsubs.push(onSnapshot(cS,s=>{db.sections=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));loaded.s=true;render()},onErr));
+  unsubs.push(onSnapshot(cP,s=>{db.products=s.docs.map(d=>({id:d.id,...d.data()}));loaded.p=true;render()},onErr));
+});
+$('#lf').addEventListener('submit',async e=>{
+  e.preventDefault();$('#err').textContent='';
+  try{await signInWithEmailAndPassword(auth,$('#lem').value.trim(),$('#lpw').value)}
+  catch(_){$('#err').textContent='Correo o contraseña incorrectos'}
+});
+$('#oOut').onclick=()=>{close();signOut(auth)};
+
+// ---------- datos iniciales ----------
+const SEED=[
+ ['Línea auto',[['Dirección hidráulica',45],['Líquido de freno',45],['Aceite alto kilometraje',100],['Aceite para mayor desgaste',100],['Refrigerante',70],['Almorol',25],['Glicerina',30],['Aromatizante',15],['Franelas',30],['Atomizador',25],['Limpia vidrio',22]]],
+ ['Línea lavadora',[['Ariel',25],['Más color',22],['Persil',23],['Zote blanco y rosa',20],['Zote pinol',24],['Zote desmugrante',28],['Suavizante de ropa',18]]],
+ ['Sanitario y pisos',[['Cloritas',15],['Cloro',10],['Anti sarro',18],['Fabuloso lavanda',15],['Fabuloso limón',15],['Fabuloso sandía',15]]],
+ ['Línea mascota',[['Shampoo anti pulgas',25]]],
+ ['Cocina',[['Desengrasante',50],['Salvo',25]]]];
+async function seed(){
+  const b=writeBatch(fs);
+  SEED.forEach(([n,ps],i)=>{const sr=doc(cS);b.set(sr,{name:n,order:i});ps.forEach(([name,price])=>b.set(doc(cP),{name,price,stock:0,min:3,sec:sr.id}))});
+  await b.commit();
+}
+
+// ---------- render ----------
+function render(){
+  if(!loaded.s||!loaded.p)return;
+  const q=$('#q').value.trim().toLowerCase();
+  $('#chips').innerHTML=[['all','Todo'],...db.sections.map(s=>[s.id,s.name])].map(([id,n])=>`<button class="chip ${cur===id?'on':''}" data-sec="${id}">${esc(n)}</button>`).join('');
+  let out='';
+  db.sections.forEach(s=>{
+    if(cur!=='all'&&cur!==s.id)return;
+    const ps=db.products.filter(p=>p.sec===s.id&&p.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'es'));
+    if(!ps.length&&q)return;
+    out+=`<div class="sec"><span>${esc(s.name)}</span><span>${ps.length}</span></div>`;
+    if(!ps.length)out+=`<div class="empty" style="padding:14px 0">Sin productos</div>`;
+    ps.forEach(p=>{
+      const b=p.stock<=0?'<span class="badge b0">Agotado</span>':p.stock<=p.min?'<span class="badge b1">Poco</span>':'';
+      out+=`<div class="item"><div class="row1"><div class="name">${esc(p.name)}${b}</div><div class="price">${money(p.price)}</div></div>
+      <div class="row2"><div class="qty"><button data-d="-1" data-id="${p.id}">−</button><div class="n">${p.stock}</div><button data-d="1" data-id="${p.id}">+</button></div>
+      <button class="edit" data-edit="${p.id}">Editar</button></div></div>`;
+    });
+  });
+  if(!db.sections.length&&!db.products.length)out='<div class="empty">Tu inventario está vacío<br><button class="btn seed" id="seedBtn">Cargar productos iniciales</button></div>';
+  $('#list').innerHTML=out||'<div class="empty">No hay productos</div>';
+  $('#sProd').textContent=db.products.length;
+  $('#sLow').textContent=db.products.filter(p=>p.stock<=p.min).length;
+  $('#sVal').textContent=money(db.products.reduce((a,p)=>a+p.price*p.stock,0));
+  if($('#mSec').classList.contains('show'))fillSecList();
+}
+const open=id=>$(id).classList.add('show'),close=()=>document.querySelectorAll('.modal').forEach(m=>m.classList.remove('show'));
+document.addEventListener('click',async e=>{
+  const t=e.target;
+  if(t.classList.contains('modal')||t.hasAttribute('data-close'))close();
+  if(t.id==='seedBtn'){t.disabled=true;await seed()}
+  if(t.dataset.sec){cur=t.dataset.sec;render()}
+  if(t.dataset.d){const p=db.products.find(x=>x.id===t.dataset.id),d=+t.dataset.d;if(p&&p.stock+d>=0)updateDoc(doc(fs,'products',p.id),{stock:increment(d)})}
+  if(t.dataset.edit)openProd(t.dataset.edit);
+});
+$('#q').addEventListener('input',render);
+
+// ---------- productos ----------
+function fillSel(sel){$('#pSec').innerHTML=db.sections.map(s=>`<option value="${s.id}" ${s.id===sel?'selected':''}>${esc(s.name)}</option>`).join('')}
+function openProd(id){
+  if(!db.sections.length){alert('Primero crea una sección.');openSec();return}
+  editing=id;const p=id?db.products.find(x=>x.id===id):null;
+  $('#pTitle').textContent=p?'Editar producto':'Nuevo producto';
+  $('#pName').value=p?p.name:'';$('#pPrice').value=p?p.price:'';$('#pStock').value=p?p.stock:0;$('#pMin').value=p?p.min:3;
+  fillSel(p?p.sec:(cur!=='all'?cur:db.sections[0].id));
+  $('#pDel').style.display=p?'':'none';open('#mProd');
+}
+$('#addBtn').onclick=()=>openProd(null);
+$('#pSave').onclick=()=>{
+  const name=$('#pName').value.trim();if(!name){$('#pName').focus();return}
+  const d={name,price:+$('#pPrice').value||0,stock:Math.max(0,parseInt($('#pStock').value)||0),min:Math.max(0,parseInt($('#pMin').value)||0),sec:$('#pSec').value};
+  if(editing)updateDoc(doc(fs,'products',editing),d);else addDoc(cP,d);
+  close();
+};
+$('#pDel').onclick=()=>{if(confirm('¿Eliminar este producto?')){deleteDoc(doc(fs,'products',editing));close()}};
+
+// ---------- secciones ----------
+function fillSecList(){$('#secList').innerHTML=db.sections.map(s=>`<div class="secrow"><input value="${esc(s.name)}" data-ren="${s.id}"><button data-delsec="${s.id}">Borrar</button></div>`).join('')}
+function openSec(){fillSecList();open('#mSec')}
+$('#secList').addEventListener('change',e=>{const id=e.target.dataset.ren,n=e.target.value.trim();if(id&&n)updateDoc(doc(fs,'sections',id),{name:n})});
+$('#secList').addEventListener('click',async e=>{
+  const id=e.target.dataset.delsec;if(!id)return;
+  const ps=db.products.filter(p=>p.sec===id);
+  if(!confirm(ps.length?`Esta sección tiene ${ps.length} producto(s) y se borrarán también. ¿Continuar?`:'¿Borrar sección?'))return;
+  const b=writeBatch(fs);ps.forEach(p=>b.delete(doc(fs,'products',p.id)));b.delete(doc(fs,'sections',id));
+  if(cur===id)cur='all';await b.commit();
+});
+$('#addSec').onclick=()=>{const n=$('#newSec').value.trim();if(!n)return;addDoc(cS,{name:n,order:Date.now()});$('#newSec').value=''};
+
+// ---------- menú / exportar ----------
+$('#menuBtn').onclick=()=>open('#mMenu');
+$('#oSec').onclick=()=>{close();openSec()};
+const dl=(name,txt,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()};
+$('#oExp').onclick=()=>dl('inventario-respaldo.json',JSON.stringify(db),'application/json');
+$('#oCsv').onclick=()=>{const rows=[['Sección','Producto','Precio','Existencia']];db.products.forEach(p=>rows.push([db.sections.find(s=>s.id===p.sec)?.name||'',p.name,p.price,p.stock]));
+  dl('inventario.csv','﻿'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n'),'text/csv')};
+</script>
+</body>
+</html>
