@@ -59,8 +59,8 @@ input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:
 </style>
 </head>
 <body>
-<div id="login"><form id="lf"><h2>📦 Inventario</h2><p>Inicia sesión para continuar</p>
-<label>Correo</label><input id="lem" type="email" autocomplete="username" required>
+<div id="login"><form id="lf"><h2>📦 Inventario</h2><p>Entra con tu usuario y contraseña</p>
+<label>Usuario</label><input id="lem" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
 <label>Contraseña</label><input id="lpw" type="password" autocomplete="current-password" required>
 <div id="err"></div><div class="btns"><button class="btn" type="submit">Entrar</button></div></form></div>
 <header>
@@ -148,10 +148,11 @@ onAuthStateChanged(auth,u=>{
   unsubs.push(onSnapshot(cS,s=>{db.sections=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));loaded.s=true;render()},onErr));
   unsubs.push(onSnapshot(cP,s=>{db.products=s.docs.map(d=>({id:d.id,...d.data()}));loaded.p=true;render()},onErr));
 });
+const toEmail=u=>{u=u.trim().toLowerCase();return u.includes('@')?u:u+'@inventario.app'};
 $('#lf').addEventListener('submit',async e=>{
   e.preventDefault();$('#err').textContent='';
-  try{await signInWithEmailAndPassword(auth,$('#lem').value.trim(),$('#lpw').value)}
-  catch(_){$('#err').textContent='Correo o contraseña incorrectos'}
+  try{await signInWithEmailAndPassword(auth,toEmail($('#lem').value),$('#lpw').value)}
+  catch(_){$('#err').textContent='Usuario o contraseña incorrectos'}
 });
 $('#oOut').onclick=()=>{close();signOut(auth)};
 
