@@ -91,7 +91,7 @@ input,select{width:100%;padding:.85rem;border:2px solid #9fb0ab;border-radius:.8
 <label>Contraseña</label><input id="lpw" type="password" autocomplete="current-password" required>
 <div id="err"></div><div class="btns"><button class="btn" type="submit">Entrar</button></div></form></div>
 <header>
-  <div class="top"><h1>📦 Mi Inventario</h1><div style="display:flex;gap:.5rem"><button class="iconbtn" id="zoomBtn" aria-label="Cambiar tamaño de letra">A+</button><button class="iconbtn" id="menuBtn">☰ Menú</button></div></div>
+  <div class="top"><h1>📦 Mi Inventario</h1><div style="display:flex;gap:.5rem"><button class="iconbtn" id="menuBtn">☰ Menú</button></div></div>
   <div class="stats" id="statsRow">
     <div class="stat"><b id="sProd">0</b><span>Productos</span></div>
     <div class="stat" id="statLow" style="cursor:pointer"><b id="sLow">0</b><span>Por agotarse ›</span></div>
@@ -218,9 +218,6 @@ async function seed(){
 
 // ---------- render ----------
 const ico=n=>{n=n.toLowerCase();return /auto|carro|moto/.test(n)?'🚗':/lavadora|ropa/.test(n)?'🧺':/sanitario|piso|baño|bano/.test(n)?'🚽':/mascota|perro|gato/.test(n)?'🐶':/cocina|trastes/.test(n)?'🍽️':'📦'};
-const Z=[112.5,125,140];let zi=0;try{zi=Math.min(2,+localStorage.getItem('zoom')||0)}catch(_){}
-const applyZ=()=>{document.documentElement.style.fontSize=Z[zi]+'%'};applyZ();
-$('#zoomBtn').onclick=()=>{zi=(zi+1)%3;applyZ();try{localStorage.setItem('zoom',zi)}catch(_){}};
 function render(){
   if(!loaded.s||!loaded.p)return;
   const q=$('#q').value.trim().toLowerCase();
