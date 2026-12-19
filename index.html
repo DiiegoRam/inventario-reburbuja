@@ -411,6 +411,21 @@ $('#saleOk').onclick=()=>{
   b.commit().catch(onErr);
   close();toast('✔ Venta registrada: '+money(total));
 };
+// ---------- sin zoom por doble toque (iPhone) ----------
+(()=>{
+  let lastT=0,sx=0,sy=0,moved=false;
+  document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;moved=false},{passive:true});
+  document.addEventListener('touchmove',e=>{const t=e.touches[0];if(Math.abs(t.clientX-sx)>10||Math.abs(t.clientY-sy)>10)moved=true},{passive:true});
+  document.addEventListener('touchend',e=>{
+    const now=Date.now();
+    if(!moved&&e.touches.length===0&&now-lastT<350&&e.cancelable){
+      e.preventDefault();
+      const el=e.target.closest('button')||e.target;
+      if(el&&el.click)el.click();
+    }
+    lastT=now;
+  },{passive:false});
+})();
 </script>
 </body>
 </html>
